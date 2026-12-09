@@ -1,0 +1,6 @@
+fun main(): unit {
+    let input = @read_file_to_string("kirby.project.toml");
+    let tokens = lex(input);
+
+    @println(tokens);
+}

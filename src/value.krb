@@ -1,77 +1,71 @@
-enum JsonValue {
+enum TomlValue {
     String(string),
     Number(f64),
     Bool(bool),
-    Array([JsonValue]),
-    Object([(string, JsonValue)]),
-    Null
+    Array([TomlValue]),
+    Table([(string, TomlValue)]),
 }
 
-impl JsonValue {
+impl TomlValue {
     pub fun is_string(self): bool = match (self) {
-        JsonValue::String(_) => true,
+        TomlValue::String(_) => true,
         _ => false,
     };
 
     pub fun get_string(self): string = match (self) {
-        JsonValue::String(value) => value,
-        _ => @panic("JSON value is not a string"),
+        TomlValue::String(value) => value,
+        _ => @panic("TOML value is not a string"),
     };
 
     pub fun is_number(self): bool = match (self) {
-        JsonValue::Number(_) => true,
+        TomlValue::Number(_) => true,
         _ => false,
     };
 
     pub fun get_number(self): f64 = match (self) {
-        JsonValue::Number(value) => value,
-        _ => @panic("JSON value is not a number"),
+        TomlValue::Number(value) => value,
+        _ => @panic("TOML value is not a number"),
     };
 
     pub fun is_bool(self): bool = match (self) {
-        JsonValue::Bool(_) => true,
+        TomlValue::Bool(_) => true,
         _ => false,
     };
 
     pub fun get_bool(self): bool = match (self) {
-        JsonValue::Bool(value) => value,
-        _ => @panic("JSON value is not a bool"),
+        TomlValue::Bool(value) => value,
+        _ => @panic("TOML value is not a bool"),
     };
 
     pub fun is_array(self): bool = match (self) {
-        JsonValue::Array(_) => true,
+        TomlValue::Array(_) => true,
         _ => false,
     };
 
-    pub fun get_array(self): [JsonValue] = match (self) {
-        JsonValue::Array(values) => values,
-        _ => @panic("JSON value is not an array"),
+    pub fun get_array(self): [TomlValue] = match (self) {
+        TomlValue::Array(values) => values,
+        _ => @panic("TOML value is not an array"),
     };
 
-    pub fun is_object(self): bool = match (self) {
-        JsonValue::Object(_) => true,
+    pub fun is_table(self): bool = match (self) {
+        TomlValue::Table(_) => true,
         _ => false,
     };
 
-    pub fun get_object(self): [(string, JsonValue)] = match (self) {
-        JsonValue::Object(pairs) => pairs,
-        _ => @panic("JSON value is not an object"),
+    pub fun get_table(self): [(string, TomlValue)] = match (self) {
+        TomlValue::Table(pairs) => pairs,
+        _ => @panic("TOML value is not an table"),
     };
 
-    pub fun is_null(self): bool = match (self) {
-        JsonValue::Null => true,
-        _ => false,
-    };
-
-    // Arrays and objects are shared, so a change shows through every value that
+    // Arrays and tables are shared, so a change shows through every value that
     // holds them. A method used on the wrong kind of value panics.
 
-    // A copy that shares no arrays or objects with the original
-    pub fun copy(self): JsonValue = match (self) {
-        JsonValue::Array(values) =>
-            JsonValue::Array(values.map(fun (value) { value.copy() })),
-        JsonValue::Object(pairs) =>
-            JsonValue::Object(pairs.map(fun (pair) { (pair.0, pair.1.copy()) })),
+    // A copy that shares no arrays or tables with the original
+    pub fun copy(self): TomlValue = match (self) {
+        TomlValue::Array(values) =>
+            TomlValue::Array(values.map(fun (value) { value.copy() })),
+        TomlValue::Table(pairs) =>
+            TomlValue::Table(pairs.map(fun (pair) { (pair.0, pair.1.copy()) })),
         _ => self,
     };
 
@@ -79,21 +73,21 @@ impl JsonValue {
 
     pub fun array_is_empty(self): bool = self.get_array().is_empty();
 
-    pub fun array_get(self, index: i64): JsonValue = self.get_array()[index];
+    pub fun array_get(self, index: i64): TomlValue = self.get_array()[index];
 
-    pub fun array_set(self, index: i64, value: JsonValue): unit {
+    pub fun array_set(self, index: i64, value: TomlValue): unit {
         let values = self.get_array();
 
         values[index] = value;
     }
 
     // Adds a value at the end
-    pub fun array_push(self, value: JsonValue): unit {
+    pub fun array_push(self, value: TomlValue): unit {
         self.get_array().push(value);
     }
 
     // Adds each value at the end, in order
-    pub fun array_extend(self, new_values: [JsonValue]): unit {
+    pub fun array_extend(self, new_values: [TomlValue]): unit {
         let values = self.get_array();
         let count = new_values.len();
 
@@ -103,24 +97,24 @@ impl JsonValue {
     }
 
     // Removes and returns the last value
-    pub fun array_pop(self): JsonValue = self.get_array().pop();
+    pub fun array_pop(self): TomlValue = self.get_array().pop();
 
     // Puts a value at `index`, moving the values after it up
-    pub fun array_insert(self, index: i64, value: JsonValue): unit {
+    pub fun array_insert(self, index: i64, value: TomlValue): unit {
         self.get_array().insert(index, value);
     }
 
     // Removes and returns the value at `index`
-    pub fun array_remove(self, index: i64): JsonValue = self.get_array().remove(index);
+    pub fun array_remove(self, index: i64): TomlValue = self.get_array().remove(index);
 
     pub fun array_clear(self): unit {
         self.get_array().clear();
     }
 
-    pub fun array_contains(self, value: JsonValue): bool = self.array_index_of(value) != -1;
+    pub fun array_contains(self, value: TomlValue): bool = self.array_index_of(value) != -1;
 
     // Index of the first equal value, or -1
-    pub fun array_index_of(self, value: JsonValue): i64 {
+    pub fun array_index_of(self, value: TomlValue): i64 {
         let values = self.get_array();
 
         for (var i = 0; i < values.len(); i = i + 1) {
@@ -133,16 +127,16 @@ impl JsonValue {
     }
 
     // The number of pairs, counting repeated keys
-    pub fun object_len(self): i64 = self.get_object().len();
+    pub fun table_len(self): i64 = self.get_table().len();
 
-    pub fun object_is_empty(self): bool = self.get_object().is_empty();
+    pub fun table_is_empty(self): bool = self.get_table().is_empty();
 
-    pub fun object_has(self, key: string): bool =
-        Self.first_key_index(self.get_object(), key) != -1;
+    pub fun table_has(self, key: string): bool =
+        Self.first_key_index(self.get_table(), key) != -1;
 
     // The value of `key`. A repeated key gives its last value
-    pub fun object_get(self, key: string): JsonValue {
-        let pairs = self.get_object();
+    pub fun table_get(self, key: string): TomlValue {
+        let pairs = self.get_table();
 
         for (var i = pairs.len() - 1; i >= 0; i = i - 1) {
             if (pairs[i].0 == key) {
@@ -150,13 +144,13 @@ impl JsonValue {
             }
         }
 
-        @panic($"JSON object has no key \"{key}\"")
+        @panic($"TOML table has no key \"{key}\"")
     }
 
     // Replaces the value of `key` where it is, or adds the pair at the end.
     // Repeats of the key are removed
-    pub fun object_set(self, key: string, value: JsonValue): unit {
-        let pairs = self.get_object();
+    pub fun table_set(self, key: string, value: TomlValue): unit {
+        let pairs = self.get_table();
         let index = Self.first_key_index(pairs, key);
 
         if (index == -1) {
@@ -168,23 +162,23 @@ impl JsonValue {
     }
 
     // Removes `key` and returns its value
-    pub fun object_remove(self, key: string): JsonValue {
-        let value = self.object_get(key);
+    pub fun table_remove(self, key: string): TomlValue {
+        let value = self.table_get(key);
 
-        Self.remove_key_from(self.get_object(), key, 0);
+        Self.remove_key_from(self.get_table(), key, 0);
 
         value
     }
 
-    pub fun object_keys(self): [string] = self.get_object().map(fun (pair) { pair.0 });
+    pub fun table_keys(self): [string] = self.get_table().map(fun (pair) { pair.0 });
 
-    pub fun object_values(self): [JsonValue] = self.get_object().map(fun (pair) { pair.1 });
+    pub fun table_values(self): [TomlValue] = self.get_table().map(fun (pair) { pair.1 });
 
-    pub fun object_clear(self): unit {
-        self.get_object().clear();
+    pub fun table_clear(self): unit {
+        self.get_table().clear();
     }
 
-    fun first_key_index(pairs: [(string, JsonValue)], key: string): i64 {
+    fun first_key_index(pairs: [(string, TomlValue)], key: string): i64 {
         for (var i = 0; i < pairs.len(); i = i + 1) {
             if (pairs[i].0 == key) {
                 return i;
@@ -195,7 +189,7 @@ impl JsonValue {
     }
 
     // Removes every pair with `key` at index `start` or later
-    fun remove_key_from(pairs: [(string, JsonValue)], key: string, start: i64): unit {
+    fun remove_key_from(pairs: [(string, TomlValue)], key: string, start: i64): unit {
         for (var i = pairs.len() - 1; i >= start; i = i - 1) {
             if (pairs[i].0 == key) {
                 pairs.remove(i);
@@ -204,7 +198,7 @@ impl JsonValue {
     }
 
     // `==` on lists compares identity, so lists are compared item by item.
-    fun arrays_equal(left: [JsonValue], right: [JsonValue]): bool {
+    fun arrays_equal(left: [TomlValue], right: [TomlValue]): bool {
         if (left.len() != right.len()) {
             return false;
         }
@@ -218,8 +212,8 @@ impl JsonValue {
         true
     }
 
-    // Objects are equal when their pairs match in order.
-    fun objects_equal(left: [(string, JsonValue)], right: [(string, JsonValue)]): bool {
+    // Tables are equal when their pairs match in order.
+    fun tables_equal(left: [(string, TomlValue)], right: [(string, TomlValue)]): bool {
         if (left.len() != right.len()) {
             return false;
         }
@@ -234,14 +228,14 @@ impl JsonValue {
     }
 }
 
-impl Display for JsonValue {
+impl Display for TomlValue {
     fun to_string(self): string = match (self) {
         Self::String(value) => $"\"{escape_string(value)}\"",
         Self::Number(value) => value.to_string(),
         Self::Bool(value) => value.to_string(),
         Self::Array(values) =>
             $"[{@list_join(values.map(fun (value) { value.to_string() }), ", ")}]",
-        Self::Object(pairs) => {
+        Self::Table(pairs) => {
             let string_pairs = @list_join(
                 pairs.map(fun (pair) {
                     $"\"{escape_string(pair.0)}\": {pair.1}"
@@ -251,7 +245,6 @@ impl Display for JsonValue {
 
             $"{{{string_pairs}}}"
         },
-        Self::Null => "null",
     };
 }
 
@@ -266,7 +259,7 @@ fun escape_string(text: string): string {
     escaped
 }
 
-impl Eq for JsonValue {
+impl Eq for TomlValue {
     fun equals(self, other: Self): bool = match (self) {
         Self::String(value) =>
             other.is_string()
@@ -280,9 +273,8 @@ impl Eq for JsonValue {
         Self::Array(values) =>
             other.is_array()
                 and Self.arrays_equal(values, other.get_array()),
-        Self::Object(pairs) =>
-            other.is_object()
-                and Self.objects_equal(pairs, other.get_object()),
-        Self::Null => other.is_null(),
+        Self::Table(pairs) =>
+            other.is_table()
+                and Self.tables_equal(pairs, other.get_table()),
     };
 }

@@ -5,10 +5,12 @@ enum Token {
     RightBracket,
     Colon,
     Comma,
-    String(string),
+    Dot,
+    Equal,
+    String(string, QuoteType),
+    Identifier(string),
     Number(f64),
     Bool(bool),
-    Null,
 }
 
 impl Display for Token {
@@ -19,10 +21,12 @@ impl Display for Token {
         Token::RightBracket => "]",
         Token::Colon => ":",
         Token::Comma => ",",
-        Token::String(value) => $"\"{escape_string(value)}\"",
+        Token::Equal => "=",
+        Token::Dot => ".",
+        Token::String(value, quote) => quote.wrap(escape_string(value)),
+        Token::Identifier(value) => value,
         Token::Number(value) => value.to_string(),
         Token::Bool(value) => value.to_string(),
-        Token::Null => "null",
     };
 }
 
@@ -46,12 +50,14 @@ fun lex(input: string): [Token] {
             "]" => { tokens.push(Token::RightBracket); lexer.advance(); },
             ":" => { tokens.push(Token::Colon); lexer.advance(); },
             "," => { tokens.push(Token::Comma); lexer.advance(); },
+            "=" => { tokens.push(Token::Equal); lexer.advance(); },
+            "." => { tokens.push(Token::Dot); lexer.advance(); },
 
             "t" => { lexer.read_keyword("true"); tokens.push(Token::Bool(true)); },
             "f" => { lexer.read_keyword("false"); tokens.push(Token::Bool(false)); },
-            "n" => { lexer.read_keyword("null"); tokens.push(Token::Null); },
 
-            "\"" => { tokens.push(Token::String(lexer.read_string())); },
+            "\"" => { tokens.push(Token::String(lexer.read_string(QuoteType::Double), QuoteType::Double)); },
+            "'" => { tokens.push(Token::String(lexer.read_string(QuoteType::Single), QuoteType::Single)); },
 
             "-" => { tokens.push(Token::Number(lexer.read_number())) },
             "0" => { tokens.push(Token::Number(lexer.read_number())) },
@@ -66,7 +72,11 @@ fun lex(input: string): [Token] {
             "9" => { tokens.push(Token::Number(lexer.read_number())) },
 
             "" => {  break; },
-            c => @panic($"Invalid character: '{c}' at {lexer.current_index()}"),
+            c => if (Lexer.is_alpha(c)) {
+                tokens.push(Token::Identifier(lexer.read_identifier()))
+            } else {
+                @panic($"Invalid character: '{c}' at {lexer.current_index()}")
+            },
         }
     }
 
@@ -76,6 +86,29 @@ fun lex(input: string): [Token] {
 struct Lexer {
     let chars: [string];
     var index: i64;
+}
+
+enum QuoteType {
+    Single,
+    Double,
+    Triple,
+}
+
+impl QuoteType {
+    pub fun wrap(self, input: string): string {
+        let quote = self.to_string();
+
+        $"{quote}{input}{quote}"
+    }
+}
+
+impl Display for QuoteType {
+    fun to_string(self): string =
+        match (self) {
+            Self::Single => "'",
+            Self::Double => "\"",
+            Self::Triple => "\"\"\"",
+        };
 }
 
 impl Lexer {
@@ -113,7 +146,7 @@ impl Lexer {
         }
     }
 
-    pub fun read_string(self): string {
+    pub fun read_string(self, quote_type: QuoteType): string {
         self.advance(); // Opening '"' character
 
         let result: [string] = [];
@@ -123,13 +156,37 @@ impl Lexer {
 
             if (char == "") {
                 @panic("Unterminated string");
-            } else if (char == "\"") {
+            } else if (char == quote_type.to_string()) {
                 self.advance();
                 return @list_join(result, "");
             } else if (char == "\\") {
                 result.push(self.read_escape());
             } else if (Self.is_control(char)) {
                 @panic($"Unescaped control character in string at {self.current_index()}");
+            } else {
+                result.push(char);
+                self.advance();
+            }
+        }
+
+        @list_join(result, "")
+    }
+
+    pub fun read_identifier(self): string {
+        let result: [string] = [];
+
+        for (;;) {
+            let char = self.current();
+
+            if (char == "") {
+                @panic("Unterminated identifier");
+            } else if (char == "\n") {
+                self.advance();
+                return @list_join(result, "");
+            } else if (char == "\\") {
+                @panic($"Unescaped control character '{char}' in identifier at {self.current_index()}");
+            } else if (Self.is_control(char)) {
+                @panic($"Unescaped control character '{char}' in identifier at {self.current_index()}");
             } else {
                 result.push(char);
                 self.advance();
@@ -231,4 +288,16 @@ impl Lexer {
         input == "4" or input == "5" or
         input == "6" or input == "7" or
         input == "8" or input == "9";
+
+    pub fun is_alpha(input: string): bool {
+        let lower = input.to_lower();
+
+        lower == "a" or lower == "b" or lower == "c" or lower == "d" or
+        lower == "e" or lower == "f" or lower == "g" or lower == "h" or
+        lower == "i" or lower == "j" or lower == "k" or lower == "l" or
+        lower == "m" or lower == "n" or lower == "o" or lower == "p" or
+        lower == "q" or lower == "r" or lower == "s" or lower == "t" or
+        lower == "u" or lower == "v" or lower == "w" or lower == "x" or
+        lower == "y" or lower == "z"
+    }
 }

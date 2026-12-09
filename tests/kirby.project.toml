@@ -1,2 +1,0 @@
-examples = "."
-libs = ["../src/value.krb", "../src/lexer.krb", "../src/parser.krb", "../src/lib.krb"]

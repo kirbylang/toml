@@ -1,14 +1,14 @@
 fun main(): unit {
-    let json = JsonValue::Object([
-        ("bin", JsonValue::String("bin/main.krb")),
-        ("examples", JsonValue::String("examples")),
-        ("libs", JsonValue::Array([
-            JsonValue::String("src/value.krb"),
-            JsonValue::String("src/lexer.krb"),
-            JsonValue::String("src/parser.krb"),
-            JsonValue::String("src/lib.krb"),
+    let toml = TomlValue::Table([
+        ("bin", TomlValue::String("bin/main.krb")),
+        ("examples", TomlValue::String("examples")),
+        ("libs", TomlValue::Array([
+            TomlValue::String("src/value.krb"),
+            TomlValue::String("src/lexer.krb"),
+            TomlValue::String("src/parser.krb"),
+            TomlValue::String("src/lib.krb"),
         ])),
     ]);
 
-    @println(json);
+    @println(toml);
 }

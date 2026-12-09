@@ -1,7 +1,7 @@
 
-fun parse(tokens: [Token]): JsonValue {
+fun parse(tokens: [Token]): TomlValue {
     let parser = Parser.new(tokens);
-    let value = parser.parse_value();
+    let value = parser.parse();
 
     parser.expect_end();
 
@@ -16,7 +16,7 @@ struct Parser {
 impl Parser {
     pub fun new(tokens: [Token]): Self = Self {
         tokens,
-        index: 0
+        index: 0,
     };
 
     pub fun current_index(self): i64 = self.index;
@@ -31,6 +31,10 @@ impl Parser {
         self.index = self.index + 1;
     }
 
+    pub fun peek(self): Token {
+        self.tokens[self.index + 1]
+    }
+
     pub fun expect(self, description: string): Token {
         if (self.index < self.tokens.len()) {
             let token = self.tokens[self.index];
@@ -42,111 +46,28 @@ impl Parser {
 
     pub fun expect_end(self): unit {
         if (self.index < self.tokens.len()) {
-            @panic($"Unexpected '{self.tokens[self.index]}' after the JSON value");
+            @panic($"Unexpected '{self.tokens[self.index]}' after the TOML value");
         }
     }
 
-    pub fun parse_value(self): JsonValue {
+    pub fun parse(self): TomlValue {
+        let table = TomlValue::Table([]);
+
         let token = self.current();
 
         match (token) {
-            Token::LeftBrace => self.parse_object(),
-            Token::LeftBracket => self.parse_array(),
-            Token::Bool(value) => {
-                self.advance();
-                JsonValue::Bool(value)
-            },
-            Token::Null => {
-                self.advance();
-                JsonValue::Null
-            }
-            Token::Number(n) => {
-                self.advance();
-                JsonValue::Number(n)
-            }
-            Token::String(s) => {
-                self.advance();
-                JsonValue::String(s)
-            }
-            Token::RightBrace => @panic("Unexpected '}'"),
-            Token::RightBracket => @panic("Unexpected ']'"),
-            Token::Colon => @panic("Unexpected ':'"),
-            Token::Comma => @panic("Unexpected ','"),
+            _ => @panic("Not implemented"),
         }
+
+        table
     }
 
-    fun parse_object(self): JsonValue {
-        self.advance(); // Consume '{'
+    fun parse_value(self): TomlValue =
+        @panic("Not implemented");
 
-        let pairs: [(string, JsonValue)] = [];
+    fun parse_table(self): TomlValue =
+        @panic("Not implemented");
 
-        match (self.current()) {
-            Token::RightBrace => {
-                self.advance();
-                return JsonValue::Object(pairs);
-            },
-            _ => {},
-        }
-
-        for (;;) {
-            let key = match (self.expect("object key")) {
-                Token::String(value) => value,
-                token => @panic($"Expected string key but got '{token}'"),
-            };
-
-            match (self.expect("colon")) {
-                Token::Colon => {},
-                _ => @panic("Expected ':' after object key"),
-            };
-
-            let value = self.parse_value();
-
-            pairs.push((key, value));
-
-            match (self.current()) {
-                Token::Comma => {
-                    self.advance();
-                },
-                Token::RightBrace => {
-                    self.advance();
-                    break;
-                },
-                _ => @panic("Expected ',' or '}' in object"),
-            }
-        }
-
-        JsonValue::Object(pairs)
-    }
-
-    fun parse_array(self): JsonValue = {
-        self.advance(); // Consume '['
-
-        let elements: [JsonValue] = [];
-
-        match (self.current()) {
-            Token::RightBracket => {
-                self.advance();
-                return JsonValue::Array(elements);
-            },
-            _ => {},
-        }
-
-        for (;;) {
-            let element = self.parse_value();
-            elements.push(element);
-
-            match (self.current()) {
-                Token::Comma => {
-                    self.advance();
-                },
-                Token::RightBracket => {
-                    self.advance();
-                    break;
-                },
-                _ => @panic("Expected ',' or ']' in array"),
-            }
-        }
-
-        JsonValue::Array(elements)
-    };
+    fun parse_array(self): TomlValue = 
+        @panic("Not implemented");
 }

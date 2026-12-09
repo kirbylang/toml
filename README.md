@@ -1,6 +1,6 @@
-# kirby-json
+# kirby-toml
 
-An example JSON parser written in [Kirby](https://github.com/kirbylang/kirbylang).
+An example TOML parser written in [Kirby](https://github.com/kirbylang/kirbylang).
 
 ## Setup
 
@@ -10,26 +10,26 @@ An example JSON parser written in [Kirby](https://github.com/kirbylang/kirbylang
 
 ```shell
 krb run -- example.json
-krb run bin/main.krb example.json
-cat example.json | krb run
+krb run bin/main.krb example.toml
+cat example.toml | krb run
 ```
 
 ## Examples
 
 ```shell
-krb example json-types
+krb example toml-types
 krb example krb-project-config
 ```
 
 ## Working with values
 
-`JsonValue` methods read and change a parsed document.
+`TomlValue` methods read and change a parsed document.
 
 ```kirby
-let user = load_json_from_string("{\"name\": \"Ana\", \"tags\": []}");
+let user = load_toml_from_string("{\"name\": \"Ana\", \"tags\": []}");
 
-user.object_set("age", JsonValue::Number(31));
-user.object_get("tags").array_push(JsonValue::String("admin"));
+user.object_set("age", TomlValue::Number(31));
+user.object_get("tags").array_push(TomlValue::String("admin"));
 
 @println(user); // {"name": "Ana", "tags": ["admin"], "age": 31}
 ```
@@ -43,6 +43,6 @@ user.object_get("tags").array_push(JsonValue::String("admin"));
 A method used on the wrong kind of value, a missing key and an index out of
 range all stop the program. Use `object_has` to check for a key first.
 
-## example.json
+## example.toml
 
-The JSON found in [example.json](./example.json) was taken from https://json.org/example.html
+The TOML found in [example.toml](./example.toml) was taken from ...
