@@ -1,0 +1,106 @@
+
+enum LogLevel {
+    None = 0,
+    Fatal,
+    Error,
+    Warn,
+    Info,
+    Debug,
+    Trace 
+}
+
+impl LogLevel {
+    pub fun from(value: i64): Self {
+        if (value == 0) return LogLevel::None;
+        if (value == 1) return LogLevel::Fatal;
+        if (value == 2) return LogLevel::Error;
+        if (value == 3) return LogLevel::Warn;
+        if (value == 4) return LogLevel::Info;
+        if (value == 5) return LogLevel::Debug;
+        if (value == 6) return LogLevel::Trace;
+
+        LogLevel::None
+    }
+}
+
+impl Display for LogLevel {
+    fun to_string(self): string {
+        if (self == LogLevel::Fatal) {
+            "FATAL"
+        } else if (self == LogLevel::Error) {
+            "ERROR"
+        } else if (self == LogLevel::Warn) {
+            "WARN "
+        } else if (self == LogLevel::Info) {
+            "INFO "
+        } else if (self == LogLevel::Debug) {
+            "DEBUG"
+        } else if (self == LogLevel::Trace) {
+            "TRACE"
+        } else if (self == LogLevel::None) {
+            "NONE"
+        } else {
+            @panic("Unknown log type");
+            "" // TODO: Panic doesn't shortcircut the typechecker yet
+        } 
+    }
+}
+
+impl Ord for LogLevel {
+     fun cmp(self, other: Self): i64 = (self as i64) - (other as i64);
+}
+
+
+struct Logger {
+    var title: string;
+    var prefix: string;
+    var level: LogLevel;
+}
+
+impl Logger {
+    pub fun with_title(self, title: string): Self {
+        self.title = title;
+        self
+    }
+
+    pub fun with_level(self, level: LogLevel): Self {
+        self.level = level;
+        self
+    }
+
+    pub fun with_prefix(self, prefix: string): Self {
+        self.prefix = prefix;
+        self
+    }
+
+    pub fun log(self, level: LogLevel, msg: string): unit {
+        if (level > self.level) {
+            return;
+        }
+
+        @eprintln($"{@now()} | {level} | {self.title} {self.prefix}{msg}");
+    }
+
+    fun make_title(self): string {
+        if (self.title == "") {
+            ""
+        } else {
+           $"{self.title} |"
+        }
+    }
+
+    pub fun fatal(self, msg: string): unit = self.log(LogLevel::Fatal, msg);
+    pub fun error(self, msg: string): unit = self.log(LogLevel::Error, msg);
+    pub fun warn(self, msg: string): unit = self.log(LogLevel::Warn, msg);
+    pub fun info(self, msg: string): unit =  self.log(LogLevel::Info, msg);
+    pub fun debug(self, msg: string): unit = self.log(LogLevel::Debug, msg);
+    pub fun trace(self, msg: string): unit = self.log(LogLevel::Trace, msg);
+}
+
+impl Default for Logger {
+    fun default(): Self = Self {
+        level: LogLevel::Info,
+        prefix: "| ",
+        title: "",
+    };
+}

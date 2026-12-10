@@ -1,2 +1,8 @@
 bin = "bin/main.krb"
-libs = ["src/value.krb", "src/lexer.krb", "src/parser.krb", "src/lib.krb"]
+libs = [
+    "src/logger.krb",
+    "src/value.krb",
+    "src/lexer.krb",
+    "src/parser.krb",
+    "src/lib.krb",
+]

@@ -2,5 +2,9 @@ fun main(): unit {
     let input = @read_file_to_string("kirby.project.toml");
     let tokens = lex(input);
 
-    @println(tokens);
+    for (var i = 0; i < tokens.len(); i = i + 1) {
+        let token = tokens[i];
+
+        @println($"TOKEN: {token}");
+    }
 }

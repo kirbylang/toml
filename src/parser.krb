@@ -11,12 +11,16 @@ fun parse(tokens: [Token]): TomlValue {
 struct Parser {
     let tokens: [Token];
     var index: i64;
+    let logger: Logger;
 }
 
 impl Parser {
     pub fun new(tokens: [Token]): Self = Self {
         tokens,
         index: 0,
+        logger: Logger.default()
+            .with_level(LogLevel::Debug)
+            .with_title("parser"),
     };
 
     pub fun current_index(self): i64 = self.index;
@@ -28,6 +32,7 @@ impl Parser {
             @panic("Unexpected end of token stream");
 
     pub fun advance(self): unit {
+        self.logger.debug("Advance");
         self.index = self.index + 1;
     }
 
@@ -51,19 +56,69 @@ impl Parser {
     }
 
     pub fun parse(self): TomlValue {
-        let table = TomlValue::Table([]);
+        let entries: [(string, TomlValue)] = [];
 
-        let token = self.current();
+        for (;;) {
+            let token = self.current();
 
-        match (token) {
-            _ => @panic("Not implemented"),
+            self.logger.debug($"token='{token}'");
+
+            match (token) {
+                Token::Identifier(identifier) => {
+                    self.logger.debug($"identifier={identifier}");
+                    self.advance();
+
+                    let next = self.current();
+
+                    match (next) {
+                        Token::Equal => {
+                            self.advance();
+                            entries.push((identifier, self.parse_value()));
+                        },
+                        _ => @panic($"Unexpected token '{next}', expected equals"),
+                    }
+                },
+                Token::Eof => {
+                    self.advance();
+                    break;
+                },
+                _ => @panic($"Not implemented: '{token}'"),
+            }
         }
 
-        table
+        TomlValue::Table(entries)
     }
 
-    fun parse_value(self): TomlValue =
-        @panic("Not implemented");
+    fun parse_value(self): TomlValue {
+        let token = self.current();
+
+        self.logger.debug($"token='{token}'");
+
+        match (token) {
+            Token::LeftBrace => self.parse_table(),
+            Token::LeftBracket => self.parse_array(),
+            Token::Bool(value) => {
+                self.advance();
+                TomlValue::Bool(value)
+            },
+            Token::Number(n) => {
+                self.advance();
+                TomlValue::Number(n)
+            }
+            Token::String(str, quote_type) => {
+                self.advance();
+                TomlValue::String(str)
+            }
+            Token::RightBrace => @panic("Unexpected '}'"),
+            Token::RightBracket => @panic("Unexpected ']'"),
+            Token::Colon => @panic("Unexpected ':'"),
+            Token::Comma => @panic("Unexpected ','"),
+            Token::Dot => @panic("Not implemented"),
+            Token::Equal => @panic("Not implemented"),
+            Token::Identifier(_) => @panic("Not implemented"),
+            Token::Eof => @panic("Not implemented"),
+        }
+    }
 
     fun parse_table(self): TomlValue =
         @panic("Not implemented");
