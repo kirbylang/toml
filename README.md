@@ -9,9 +9,9 @@ An example TOML parser written in [Kirby](https://github.com/kirbylang/kirbylang
 ## Running
 
 ```shell
-krb run -- example.json
-krb run bin/main.krb example.toml
-cat example.toml | krb run
+krb run -- kirby.project.toml
+krb run bin/main.krb kirby.project.toml
+cat kirby.project.toml | krb run
 ```
 
 ## Examples
