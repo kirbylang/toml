@@ -1,14 +1,14 @@
 fun main(): unit {
-    let toml = TomlValue::Table([
-        ("bin", TomlValue::String("bin/main.krb")),
-        ("examples", TomlValue::String("examples")),
-        ("libs", TomlValue::Array([
-            TomlValue::String("src/value.krb"),
-            TomlValue::String("src/lexer.krb"),
-            TomlValue::String("src/parser.krb"),
-            TomlValue::String("src/lib.krb"),
-        ])),
-    ]);
+    let doc = TomlDocument.default();
 
-    @println(toml);
+    doc.root().table_set("bin", TomlValue::String("bin/main.krb"));
+    doc.root().table_set("examples", TomlValue::String("examples"));
+    doc.root().table_set("libs", TomlValue::Array([
+        TomlValue::String("src/value.krb"),
+        TomlValue::String("src/lexer.krb"),
+        TomlValue::String("src/parser.krb"),
+        TomlValue::String("src/lib.krb"),
+    ]));
+
+    @println(doc);
 }

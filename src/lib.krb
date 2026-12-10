@@ -1,18 +1,18 @@
 // If a file path was passed, load that toml file
 // If not, read the toml from stdin
-fun load_toml(): TomlValue =
+fun load_toml(): TomlDocument =
     if (@argc() == 2) load_toml_from_file(@argv(1))
     else load_toml_from_string(@stdin());
 
 // Load TOML from a file by path
-fun load_toml_from_file(path: string): TomlValue {
+fun load_toml_from_file(path: string): TomlDocument {
     let input = @read_file_to_string(path);
     
     load_toml_from_string(input)
 }
 
 // Load TOML from a string
-fun load_toml_from_string(input: string): TomlValue {
+fun load_toml_from_string(input: string): TomlDocument {
     let tokens = lex(input);
     let toml = parse(tokens); 
 

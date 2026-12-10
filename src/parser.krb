@@ -1,5 +1,5 @@
 
-fun parse(tokens: [Token]): TomlValue {
+fun parse(tokens: [Token]): TomlDocument {
     let parser = Parser.new(tokens);
     let value = parser.parse();
 
@@ -19,7 +19,7 @@ impl Parser {
         tokens,
         index: 0,
         logger: Logger.default()
-            .with_level(LogLevel::Debug)
+            .with_level(LogLevel::Fatal)
             .with_title("parser"),
     };
 
@@ -55,7 +55,7 @@ impl Parser {
         }
     }
 
-    pub fun parse(self): TomlValue {
+    pub fun parse(self): TomlDocument {
         let entries: [(string, TomlValue)] = [];
 
         for (;;) {
@@ -86,7 +86,7 @@ impl Parser {
             }
         }
 
-        TomlValue::Table(entries)
+        TomlDocument.new(entries)
     }
 
     fun parse_value(self): TomlValue {

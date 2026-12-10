@@ -1,3 +1,36 @@
+// A whole TOML file: the root table
+struct TomlDocument {
+    let entries: [(string, TomlValue)];
+}
+
+impl TomlDocument {
+    pub fun new(entries: [(string, TomlValue)]): Self = Self { entries };
+
+    // The root table as a value. Changes to it show in the document.
+    pub fun root(self): TomlValue = TomlValue::Table(self.entries);
+}
+
+impl Default for TomlDocument {
+    fun default(): Self = Self { entries: [] };
+}
+
+impl Display for TomlDocument {
+    fun to_string(self): string {
+        let entries = self.entries
+            .map(fun (pair) {
+                let (key, value) = pair;
+
+                $"{key} = {value}"
+            });
+        
+        @list_join(entries, "\n")
+    }
+}
+
+impl Eq for TomlDocument {
+    fun equals(self, other: Self): bool = self.root() == other.root();
+}
+
 enum TomlValue {
     String(string),
     Number(f64),
@@ -238,7 +271,7 @@ impl Display for TomlValue {
         Self::Table(pairs) => {
             let string_pairs = @list_join(
                 pairs.map(fun (pair) {
-                    $"\"{escape_string(pair.0)}\": {pair.1}"
+                    $"{pair.0} = {pair.1}"
                 }),
                 ", "
             );
