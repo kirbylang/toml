@@ -33,7 +33,10 @@ impl Display for Token {
 }
 
 fun lex(input: string): [Token] {
-    let logger = Logger.default().with_level(LogLevel::Fatal).with_title("lex");
+    let logger = logger::Logger
+        .default()
+        .with_level(logger::LogLevel::Fatal)
+        .with_title("lex");
     let lexer = Lexer.new(input);
     let tokens: [Token] = [];
 
@@ -91,7 +94,7 @@ fun lex(input: string): [Token] {
 struct Lexer {
     let chars: [string];
     var index: i64;
-    let logger: Logger;
+    let logger: logger::Logger;
 }
 
 enum QuoteType {
@@ -121,8 +124,9 @@ impl Lexer {
     pub fun new(input: string): Self = Self {
         chars: input.split(""),
         index: 0,
-        logger: Logger.default()
-            .with_level(LogLevel::Fatal)
+        logger: logger::Logger
+            .default()
+            .with_level(logger::LogLevel::Fatal)
             .with_title("lexer"),
     };
 

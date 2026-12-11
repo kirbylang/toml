@@ -1,5 +1,5 @@
 
-fun parse(tokens: [Token]): TomlDocument {
+fun parse(tokens: [Token]): toml::TomlDocument {
     let parser = Parser.new(tokens);
     let value = parser.parse();
 
@@ -11,21 +11,22 @@ fun parse(tokens: [Token]): TomlDocument {
 struct Parser {
     let tokens: [Token];
     var index: i64;
-    let logger: Logger;
+    let logger: logger::Logger;
 }
 
 impl Parser {
-    pub fun new(tokens: [Token]): Self = Self {
+    pub fun new(tokens: [toml::Token]): Self = Self {
         tokens,
         index: 0,
-        logger: Logger.default()
-            .with_level(LogLevel::Fatal)
+        logger: logger::Logger
+            .default()
+            .with_level(logger::LogLevel::Fatal)
             .with_title("parser"),
     };
 
     pub fun current_index(self): i64 = self.index;
 
-    pub fun current(self): Token =
+    pub fun current(self): toml::Token =
         if (self.index < self.tokens.len())
             self.tokens[self.index]
         else
@@ -36,11 +37,11 @@ impl Parser {
         self.index = self.index + 1;
     }
 
-    pub fun peek(self): Token {
+    pub fun peek(self): toml::Token {
         self.tokens[self.index + 1]
     }
 
-    pub fun expect(self, description: string): Token {
+    pub fun expect(self, description: string): toml::Token {
         if (self.index < self.tokens.len()) {
             let token = self.tokens[self.index];
             self.advance();
@@ -55,7 +56,7 @@ impl Parser {
         }
     }
 
-    pub fun parse(self): TomlDocument {
+    pub fun parse(self): toml::TomlDocument {
         let entries: [(string, TomlValue)] = [];
 
         for (;;) {
